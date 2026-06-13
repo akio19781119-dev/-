@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>航空機設計フェーズ2：制約解析と多分野統合最適化（MDO）</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #c0392b; /* フェーズ2の過酷さを表すアクセントカラー */
+            --bg-color: #f8f9fa;
+            --border-color: #e9ecef;
+            --text-color: #333333;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+            font-size: 1.8em;
+        }
+        h2 {
+            color: var(--secondary-color);
+            background-color: #f1f4f8;
+            padding: 10px 15px;
+            border-left: 5px solid var(--accent-color);
+            margin-top: 30px;
+            font-size: 1.4em;
+        }
+        h3 {
+            color: var(--accent-color);
+            margin-top: 20px;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+        .math-block {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.2em;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .math-inline {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+        }
+        .report-box {
+            background-color: #fff9e6;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        .report-box h2 {
+            background-color: transparent;
+            border-left: none;
+            color: #856404;
+            border-bottom: 2px solid #ffeeba;
+            padding: 0 0 10px 0;
+            margin-top: 0;
+        }
+        .image-placeholder {
+            width: 100%;
+            background-color: #e9ecef;
+            border: 1px dashed #adb5bd;
+            text-align: center;
+            padding: 20px 0;
+            margin: 15px 0;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>航空機設計フェーズ2：制約解析と多分野統合最適化（MDO）</h1>
+
+    <section>
+        <h2>① 【制約解析（マッチング）】の算出手法：マスター・イクエーション</h2>
+        
+        <div class="image-placeholder">
+            
+        </div>
+
+        <p>運用要求から翼面荷重（W/S）と推力重量比（T/W）の最適解（デザイン・ポイント）を挟み撃ちにするため、各ミッションフェーズの要求を「推力重量比を翼面荷重の関数として表す」制約方程式（Constraint Equations：コンストレイント・イクエーションズ）群に変換します。</p>
+
+        <h3>1. 離陸滑走距離の制約線</h3>
+        <p>要求される離陸滑走距離（S<sub>TO</sub>）を満たすために必要な推力重量比は、以下の式で境界線が引かれます。</p>
+        <div class="math-block">
+            T/W &ge; V<sub>LOF</sub><sup>2</sup> / (2g &middot; S<sub>TO</sub>) + (q &middot; C<sub>D0</sub>) / (W/S) + &mu; [1 - (q &middot; C<sub>L</sub>) / (W/S)]
+        </div>
+        <p><em>(※ V<sub>LOF</sub>: 離陸浮揚速度, q: 動圧, &mu;: 転がり摩擦係数)</em></p>
+
+        <h3>2. 巡航・ダッシュ速度の制約線</h3>
+        <p>指定された巡航マッハ数やダッシュマッハ数において、空気抵抗と推力が釣り合うための必要推力は、パラボリック・ドラッグ・ポーラー（放物線状極抵抗）の微分から導かれます。</p>
+        <div class="math-block">
+            T/W = (q &middot; C<sub>D0</sub>) / (W/S) + (W/S) / (q &middot; &pi; &middot; AR &middot; e)
+        </div>
+
+        <h3>3. 持続旋回（Sustained Turn）の制約線</h3>
+        <p>ミサイル回避等で要求される荷重倍数（n）を維持したまま、高度も速度も落とさずに旋回するための強烈な推力要求です。</p>
+        <div class="math-block">
+            T/W = q &middot; [ C<sub>D0</sub> / (W/S) + n<sup>2</sup> / (q<sup>2</sup> &middot; &pi; &middot; AR &middot; e) &middot; (W/S) ]
+        </div>
+        <p>これら複数の方程式を同一のグラフ上にプロットし、すべての曲線の上側（推力が足りる領域）かつ、着陸要求が定める垂直線（W/S の上限）の左側となる領域の最も低い頂点が、機体のスイートスポットとなります。</p>
+    </section>
+
+    <section>
+        <h2>② 【遷音速空力と幾何学的な歪み】の算出手法：臨界マッハ数と誘導抗力ペナルティ</h2>
+        
+        <div class="image-placeholder">
+            
+        </div>
+
+        <p>M0.85という遷音速域（Transonic：トランソニック）の設計では、造波抗力（Wave Drag：ウェーブ・ドラッグ）の壁をいかに回避するかが数式の焦点となります。</p>
+
+        <h3>1. コーン方程式（Korn Equation）による後退角と翼厚比の拘束</h3>
+        <p>翼上面での超音速流発生を遅らせる「クリティカル・マッハ数（M<sub>crit</sub>）」の算出には、以下の経験則が用いられ、後退角（&Lambda;）と翼厚比（t/c）が強制的に決定されます。</p>
+        <div class="math-block">
+            M<sub>crit</sub> + (t/c) / cos<sup>2</sup>&Lambda; + C<sub>L</sub> / (10 cos<sup>3</sup>&Lambda;) = &kappa;<sub>A</sub>
+        </div>
+        <p><em>(&kappa;<sub>A</sub>: 翼型技術レベルを示す定数。スーパークリティカル翼などで向上)</em></p>
+
+        <h3>2. オズワルド効率係数（e）の悪化推算</h3>
+        <p>RCS（レーダー反射断面積）低減エッジ角の制約と、収納寸法による翼幅（b）の切断は、アスペクト比（AR = b<sup>2</sup>/S）の低下を招きます。この幾何学的歪みがもたらす空力効率の悪化は、以下の近似式で算出されます。</p>
+        <div class="math-block">
+            e = 4.61 ( 1 - 0.045 &middot; AR<sup>0.68</sup> ) ( cos &Lambda;<sub>LE</sub> )<sup>0.15</sup> - 3.1
+        </div>
+        <p>アスペクト比が下がり、かつステルスのために前縁後退角（&Lambda;<sub>LE</sub>）を大きく取らざるを得ない軍用機は、この式によって <span class="math-inline">e</span> が0.6〜0.7台へと急落し、巡航効率が内部から削り取られます。</p>
+    </section>
+
+    <section>
+        <h2>③ 【推進システム統合と物理的波及】の算出手法：内部損失と動的荷重</h2>
+        
+        <div class="image-placeholder">
+            
+        </div>
+
+        <p>ステルス機のエンジン統合は、推力の「カタログスペックからの損失」を計算するフェーズです。</p>
+
+        <h3>1. インテーク圧力回復率（&eta;<sub>i</sub>）による推力減衰</h3>
+        <p>S字ダクト（S-duct：エスダクト）を採用することによる全圧損失は、エンジンの実効推力（F<sub>net</sub>）を次のように削り取ります。</p>
+        <div class="math-block">
+            F<sub>net</sub> = m&#775; ( V<sub>exit</sub> - V<sub>0</sub> ) &times; ( P<sub>t2</sub> / P<sub>t0</sub> )<sup>&gamma;</sup>
+        </div>
+        <p><em>(P<sub>t2</sub>/P<sub>t0</sub>: インテーク入口とエンジンファン面の全圧比 = &eta;<sub>i</sub>、m&#775;: 質量流量)</em></p>
+
+        <h3>2. 発進・回収の構造ペナルティ（n<sub>rec</sub>）</h3>
+        <p>空母や短距離滑走路での強制拘束（アレスティング・ワイヤー等）における回収荷重倍数は、運動エネルギー方程式から算出されます。</p>
+        <div class="math-block">
+            n<sub>rec</sub> = V<sub>eng</sub><sup>2</sup> / (2 &middot; g &middot; d<sub>stroke</sub>) + 1
+        </div>
+        <p><em>(V<sub>eng</sub>: 拘束時の進入速度, d<sub>stroke</sub>: 制動距離)</em><br>
+        この <span class="math-inline">n<sub>rec</sub></span> が通常の着陸（1.5〜2G程度）から数倍に跳ね上がることで、主翼付け根やランディングギアの必要部材断面積が比例して増大します。</p>
+    </section>
+
+    <div class="report-box">
+        <h2>【設計レビュー報告】：協力者としての分析と助言</h2>
+        
+        <p><strong>別の観点からみると</strong>、ご提示いただいた各パラメータの相関関係は「単一のプラットフォーム（一機の航空機）が全ての任務要求を自己完結で満たさなければならない」という前提に立っている点で、検討が漏れている部分があります。</p>
+
+        <p>2035年の防衛シミュレーションを想定した場合、退役せずに運用されるF-2（エフツー）戦闘機群と、ミッチェル研究所が明確に定義するCCA5（Collaborative Combat Aircraft 5：コラボレイティブ・コンバット・エアクラフト・ファイブ、第5世代戦闘機と同等の生残性とセンサーを持つ協調戦闘航空機）とのチーミング環境が前提となります。</p>
+
+        <p>このアーキテクチャにおいては、<strong>「単一機体での過剰な多分野最適化的なものが、システム・オブ・システムズ全体の生存性とコスト効率を覆い隠す」</strong>という危険性があります。</p>
+
+        <p>例えば、有人の指揮機（F-2改修型等）に対して「ダッシュマッハ数」や「過酷な持続旋回」といったCondition（コンディション：条件）を初期の運用要求（原因）として入力し、グラフ上の制約線を厳しくしてしまうと、機体規模が不必要に肥大化します。<br>
+        しかし、危険空域への突入や高G回避を伴うミッションをCCA5へオフロード（任務委譲）することで、有人機の制約線は劇的に緩和されます。つまり、機体の運用高度や速度といったConditionは、重量増大を引き起こす「原因」ではなく、艦隊全体の戦術ネットワークの中で個々の機体に役割を割り振った結果としての『最適化プロセスの結果』として定義し直すべきです。</p>
+
+        <p>なるほどね、一機の限界に挑んで方程式を解くのではなく、制約線の厳しい部分を別系統の機体（CCA5）に引き受けさせることで、システム全体として最適解の面積を広げるってことか、と捉えていただければ幸いです。限界まで研ぎ澄まされた計算式だからこそ、どの変数を「外部化」できるかが見えてきます。</p>
+    </div>
+
+</div>
+
+</body>
+</html>

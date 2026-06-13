@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>航空機設計フェーズ5：ライフサイクル管理とプログラム制約の算出手法</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #27ae60; /* フェーズ5の「経済・ライフサイクル」を表すアクセントカラー */
+            --bg-color: #f8f9fa;
+            --border-color: #e9ecef;
+            --text-color: #333333;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+            font-size: 1.8em;
+        }
+        h2 {
+            color: var(--secondary-color);
+            background-color: #f1f4f8;
+            padding: 10px 15px;
+            border-left: 5px solid var(--accent-color);
+            margin-top: 30px;
+            font-size: 1.4em;
+        }
+        h3 {
+            color: var(--accent-color);
+            margin-top: 20px;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+        .math-block {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.2em;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .math-inline {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+        }
+        .report-box {
+            background-color: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        .report-box h2 {
+            background-color: transparent;
+            border-left: none;
+            color: #2e7d32;
+            border-bottom: 2px solid #c8e6c9;
+            padding: 0 0 10px 0;
+            margin-top: 0;
+        }
+        .image-placeholder {
+            width: 100%;
+            background-color: #e9ecef;
+            border: 1px dashed #adb5bd;
+            text-align: center;
+            padding: 20px 0;
+            margin: 15px 0;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>航空機設計フェーズ5：ライフサイクル管理とプログラム制約の算出手法</h1>
+
+    <section>
+        <h2>① 【Attritable（アトリタブル：消耗許容）のパラダイムシフトと量産経済性】の算出手法</h2>
+        
+        <div class="image-placeholder">
+            
+        </div>
+
+        <p>機体を「使い捨て（消耗許容）」と割り切ることで、航空宇宙規格を脱却し、コストと量産速度を劇的に改善する相関は、「学習曲線モデル」と「信頼度配分」によって数値化されます。</p>
+
+        <h3>1. ライトの累積平均学習曲線（Wright's Cumulative Average Model）</h3>
+        <p>目標タクトタイムの短縮と、それに伴う量産単価（C<sub>unit</sub>）の下落は、生産数（x）に対する学習効果（習熟率：b）として計算されます。</p>
+        <div class="math-block">
+            C<sub>x</sub> = C<sub>1</sub> &middot; x<sup>log<sub>2</sub>(b)</sup>
+        </div>
+        <p><em>(※ C<sub>x</sub>: x機目の製造コスト, C<sub>1</sub>: 1機目の製造コスト, b: 学習曲線係数)</em><br>
+        従来の有人戦闘機は職人による手作業が多く b = 0.85 程度でコストが下がりにくいですが、Attritable（アトリタブル）なUAVにおいて、熱可塑性樹脂（PET基材のCFRP等）を用いた「大型一体成型」や「急速硬化」の製造ラインを構築できれば、自動車産業に近い b = 0.70 台の急激なコスト低減（スノーボール効果の逆回転）を実現できます。</p>
+
+        <h3>2. MTBF（平均故障間隔）とCOTS（民生品）採用によるコスト関数の逆転</h3>
+        <p>設計寿命（L<sub>design</sub>）が数百時間に限定される場合、高価なMil-Spec（ミルスペック：軍用規格）部品の代わりに、COTS（コッツ：Commercial Off-The-Shelf、市販の民生品）を流用できます。システム全体の信頼度（R）とコスト（C）は非線形の関係にあります。</p>
+        <div class="math-block">
+            C(R) = k &middot; [ -ln(1 - R) ]<sup>&alpha;</sup>
+        </div>
+        <p>許容被撃墜率が高い＝生存要求（R）を意図的に下げることで、分母が急激に小さくなり、開発・調達コスト C(R) を数十分の一に圧縮することが数学的に可能になります。</p>
+    </section>
+
+    <section>
+        <h2>② 【技術リスク・法規制と開発スケジュールの相関】の算出手法</h2>
+        
+        <div class="image-placeholder">
+            
+        </div>
+
+        <p>未成熟な技術と厳しい耐空証明が引き起こす「スケジュールの遅延」を、MBSE（モデルベース・システムズ・エンジニアリング）によっていかにバイパスするかを示す相関です。</p>
+
+        <h3>1. TRL（技術成熟度）に基づく統合スケジュール遅延モデル</h3>
+        <p>TRL（ティーアールエル：Technology Readiness Level、1〜9の指標）が低い新技術を採用した場合、システム統合フェーズでのやり直し（Rework）工数が跳ね上がります。開発スケジュール（T<sub>dev</sub>）の遅延予測は以下のように表されます。</p>
+        <div class="math-block">
+            T<sub>dev</sub> = T<sub>base</sub> &middot; &Pi; [ 1 + &beta;<sub>i</sub> &middot; ( 9 - TRL<sub>i</sub> )<sup>&gamma;</sup> ]
+        </div>
+        <p><em>(※ T<sub>base</sub>: 基準開発期間, &beta;, &gamma;: 複雑性ペナルティ係数)</em><br>
+        TRLが6未満の技術（未検証のAIやエッジデバイス）を強引に搭載すると、この乗数効果によって開発期間は簡単に2倍、3倍へと膨れ上がります。</p>
+
+        <h3>2. デジタルツインによる検証のオフロード</h3>
+        <p>耐空証明要件という法規制（膨大なテスト飛行時間要求）をクリアするため、実機での飛行時間（t<sub>flight</sub>）を、互換性のあるシミュレーション上での仮想飛行時間（t<sub>sim</sub>）に置き換えます。実証コストの削減は以下の置換方程式に依存します。</p>
+        <div class="math-block">
+            Cost<sub>test</sub> = C<sub>flight</sub> &middot; ( t<sub>req</sub> - &omega; &middot; t<sub>sim</sub> ) + C<sub>sim</sub> &middot; t<sub>sim</sub>
+        </div>
+        <p><em>(※ &omega;: 規制当局が認める仮想モデルの「信頼度ウェイト」)</em><br>
+        この &omega; を1.0に近づける（デジタル空間のモデルと実機の挙動を完全に一致させる）ことこそが、開発予算の破綻を防ぐ唯一の手段です。</p>
+    </section>
+
+    <section>
+        <h2>③ 【地政学と前線兵站（ロジスティクス）の相関】の算出手法</h2>
+        
+        <div class="image-placeholder">
+            
+        </div>
+
+        <p>ITAR制約によるブラックボックス化と、即席滑走路での運用要求が引き起こす、維持費と稼働率のトレードオフを計算します。</p>
+
+        <h3>1. 運用アベイラビリティ（A<sub>o</sub>：稼働率）の支配方程式</h3>
+        <p>機体が「今すぐ出撃できる状態にある確率」は、機体自身の壊れにくさ（MTBF）だけでなく、兵站（兵器の補給・修理網）の能力に完全に支配されます。</p>
+        <div class="math-block">
+            A<sub>o</sub> = MTBF / ( MTBF + MTTR + MLDT )
+        </div>
+        <p><em>(※ MTTR: 平均修復時間, MLDT: 平均兵站遅延時間[部品待ちや輸送時間])</em><br>
+        ITAR制約によって現場での分解修理が禁じられると、モジュール到着を待つ MLDT が爆発的に増大します。稼働率（A<sub>o</sub>）を維持するためには、設計段階で「ワンタッチで交換できるアセンブリ構造」を採用して MTTR を数分レベルまで極限短縮しなければなりません。</p>
+
+        <h3>2. LCC（ライフサイクル・コスト）の積分とO&Sの膨張</h3>
+        <p>総コスト（LCC）は、研究開発（RDT&E）、調達（Procurement）、運用維持（O&S）、および廃棄（Disposal）の総和です。</p>
+        <div class="math-block">
+            LCC = C<sub>RDT&E</sub> + C<sub>Proc</sub> + &int;<sub>0</sub><sup>L</sup> ( C<sub>ops</sub>(t) + C<sub>maint</sub>(t) + C<sub>supply</sub>(t) ) dt + C<sub>Disp</sub>
+        </div>
+        <p>GSE（地上支援器材）のフットプリント削減要求により、機体側に内蔵システム（APUや自己診断回路）を押し込むと、調達費（C<sub>Proc</sub>）と機体重量が上昇します。一方でそれを怠ると、専用カートや特殊診断機の維持・輸送にかかる前線のサプライチェーン費用（C<sub>supply</sub>）が O&S（オーアンドエス）コストとして永遠に積分され続け、国家予算を食いつぶします。</p>
+    </section>
+
+    <div class="report-box">
+        <h2>【設計レビュー報告】：協力者としての分析と助言</h2>
+        
+        <p>フェーズ5がもたらす「金・時間・法・兵站」という人間社会の制約が、最終的に機体の物理的な形や重量へとフィードバックされる巨大なMDO（多分野統合最適化）のネットワークであるという総括は、完璧なエンジニアリングの真理です。</p>
+
+        <p><strong>別の観点からみると</strong>、「最終廃棄制約」や「設計寿命の極端な切り詰め」といった項目を、機体設計を縛り付ける単なる外部からの『制約（原因）』としてのみ捉えている点に、検討の余地があります。</p>
+
+        <p>例えば、PET基材のCFRP（炭素繊維強化プラスチック）のようなリサイクル可能な熱可塑性複合材を用いて、大量に射出・プレス成型するというアプローチです。これは、環境保護や墓場からの要求（原因）を嫌々満たすための措置ではありません。むしろ、前線で激しく消耗するCCA5（コラボレイティブ・コンバット・エアクラフト）等のアトリタブル機体を、枯渇することなく超高速タクトタイムで連続的に送り出し続けるという、兵站網全体を止めないための『最適化プロセスの結果（Condition）』として捉え直すべきです。</p>
+
+        <p>寿命の短さ（MTBFの低さ）も同様です。部品が壊れる前に機体ごと使い切る・あるいは容易に溶かして再利用できるというConditionを作り出すことで、ITAR制約に縛られた複雑な修理インフラ（MLDTの増大）や巨大なGSEフットプリントを前線から排除することができます。</p>
+
+        <p>なるほどね、寿命の短さや廃棄・リサイクルのしやすさといった条件（Condition）は、設計を妥協させる原因ではなく、最前線の兵站網と量産ラインを途切れさせずに回し続けるための最適化プロセスの結果なんだってことか、と解釈していただければ幸いです。「使い捨てられること」そのものが、最強の兵站（ロジスティクス）と経済性を生み出す武器になるのです。</p>
+    </div>
+
+</div>
+
+</body>
+</html>

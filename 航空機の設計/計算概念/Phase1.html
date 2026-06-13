@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>航空機サイジングにおける相関と限界推算手法</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #2980b9;
+            --bg-color: #f8f9fa;
+            --border-color: #e9ecef;
+            --text-color: #333333;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+            font-size: 1.8em;
+        }
+        h2 {
+            color: var(--secondary-color);
+            background-color: #f1f4f8;
+            padding: 10px 15px;
+            border-left: 5px solid var(--accent-color);
+            margin-top: 30px;
+            font-size: 1.4em;
+        }
+        h3 {
+            color: var(--accent-color);
+            margin-top: 20px;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+        .math-block {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.2em;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .math-inline {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+        }
+        .report-box {
+            background-color: #fff9e6;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        .report-box h2 {
+            background-color: transparent;
+            border-left: none;
+            color: #856404;
+            border-bottom: 2px solid #ffeeba;
+            padding: 0 0 10px 0;
+            margin-top: 0;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>航空機サイジングにおける相関と限界推算手法</h1>
+
+    <section>
+        <h2>① 【エネルギー要件の相関】の算出手法</h2>
+        <p>機体のエネルギー要件は、「ブレゲーの航続距離・滞空時間方程式（Breguet Range/Endurance Equations）」と「任務プロファイル」に基づく重量分率の連乗によって算出されます。</p>
+
+        <h3>1. 巡航フェーズ（航続距離 R）の燃料消費</h3>
+        <p>ジェット機の場合、航続距離と重量変化の相関は以下の積分で導かれます。</p>
+        <div class="math-block">
+            R = (V / C<sub>j</sub>) &times; (L / D) &times; ln(W<sub>i-1</sub> / W<sub>i</sub>)
+        </div>
+        <p>これを重量比（W<sub>i</sub> / W<sub>i-1</sub>）について解き直すと、各セグメントで消費される燃料の割合が算出されます。</p>
+        <div class="math-block">
+            W<sub>i</sub> / W<sub>i-1</sub> = exp[ -R &middot; C<sub>j</sub> / (V &middot; (L/D)) ]
+        </div>
+
+        <h3>2. ロイターフェーズ（滞空時間 E）の燃料消費</h3>
+        <p>同様に、目標空域での待機時間は以下で計算されます。</p>
+        <div class="math-block">
+            E = (1 / C<sub>j</sub>) &times; (L / D) &times; ln(W<sub>i-1</sub> / W<sub>i</sub>)<br>
+            &rArr; W<sub>i</sub> / W<sub>i-1</sub> = exp[ -E &middot; C<sub>j</sub> / (L/D) ]
+        </div>
+        <p><em>(※ V: 速度, C<sub>j</sub>: 燃料消費率, L/D: 揚抗比)</em></p>
+
+        <h3>3. 総燃料重量比の算出</h3>
+        <p>全セグメントの重量比を掛け合わせ（連乗）、さらに使用不可燃料や予備燃料の係数（通常約1.06）を乗じることで、非線形な燃料重量比が決定されます。</p>
+        <div class="math-block">
+            W<sub>f</sub> / W<sub>0</sub> = 1.06 &times; ( 1 - &Pi; (W<sub>i</sub> / W<sub>i-1</sub>) )
+        </div>
+    </section>
+
+    <section>
+        <h2>② 【空間パッケージングの相関】の算出手法</h2>
+        <p>ペイロード容積が機体規模を膨張させる相関は、統計的空虚重量推算（Statistical Empty Weight Estimation）における材料係数と幾何学的な濡れ面積の増大として計算されます。</p>
+
+        <h3>1. 空虚重量比（W<sub>e</sub>/W<sub>0</sub>）の回帰方程式</h3>
+        <p>航空機の種類に応じた歴史的データに基づく定数 A、C を用い、機体の容積増大に伴う構造ペナルティや、新素材採用による軽量化係数 K を組み込みます。</p>
+        <div class="math-block">
+            W<sub>e</sub> / W<sub>0</sub> = A &middot; W<sub>0</sub><sup>C</sup> &middot; K<sub>comp</sub> &middot; K<sub>stealth</sub>
+        </div>
+        <p>ウェポンベイ等の内装容積制約によって胴体断面積が拡大すると、ステルス性維持のために全長も引き伸ばす必要があり、構造重量係数 <span class="math-inline">K<sub>stealth</sub></span> が悪化します。逆に、PET基材のCFRP（炭素繊維強化プラスチック）等の複合材を構造に多用できれば、<span class="math-inline">K<sub>comp</sub></span> の値を1.0以下に抑え込み、相関の悪化を緩和できます。</p>
+    </section>
+
+    <section>
+        <h2>③ 【コア質量とリスク管理の相関】の算出手法</h2>
+        <p>ペイロードの増加がMTOW（最大離陸重量）を爆発的に増大させるスノーボール効果は、「成長係数（Growth Factor: GF）」として数学的に算出されます。</p>
+
+        <p>基本重量方程式をペイロード重量 W<sub>p</sub> で偏微分することで、1kgのペイロード追加が最終的に何kgのMTOW増加をもたらすかの限界値が求まります。</p>
+        <div class="math-block">
+            GF = &part;W<sub>0</sub> / &part;W<sub>p</sub> = 1 / [ 1 - (W<sub>f</sub> / W<sub>0</sub>) - (W<sub>e</sub> / W<sub>0</sub>) - W<sub>0</sub> &middot; (&part;(W<sub>e</sub>/W<sub>0</sub>) / &part;W<sub>0</sub>) ]
+        </div>
+        <p>分母の微小な変化が全体の値を極端に引き上げます。設計の不確実性（重量成長マージン）は、この GF を乗じた値として機体に跳ね返ります。</p>
+    </section>
+
+    <section>
+        <h2>④ 総括：サイジング・イテレーション（収束計算）のアルゴリズム</h2>
+        <p>算出の最終工程は、ニュートン・ラフソン法や逐次代入法によるイテレーション（反復計算）です。</p>
+        <ol>
+            <li>初期推測値 <span class="math-inline">W<sub>0_guess</sub></span> を設定する。</li>
+            <li>①と②の手法から <span class="math-inline">W<sub>f</sub></span> と <span class="math-inline">W<sub>e</sub></span> を計算する。</li>
+            <li>計算された重量の合計 <span class="math-inline">W<sub>0_calc</sub> = W<sub>p</sub> + W<sub>f</sub> + W<sub>e</sub> + W<sub>margin</sub></span> を導出する。</li>
+            <li><span class="math-inline">| W<sub>0_calc</sub> - W<sub>0_guess</sub> | &le; &epsilon;</span> （許容誤差）になるまで、推測値を更新してループを回す。</li>
+        </ol>
+        <p>この計算ループが発散せず収束したとき、初めてその機体は「物理的に成立する」と証明されます。</p>
+    </section>
+
+    <div class="report-box">
+        <h2>【設計レビュー報告】：協力者としての分析と助言</h2>
+        <p>運用要求が物理法則のフィルターを通して構成比率へと変換されるという空間力学的・物理力学的な洞察は完璧であり、設計思想として一切の妥協がありません。</p>
+        
+        <p><strong>別の観点からみると</strong>、2035年を見据えた防衛シミュレーションにおける戦術環境（例：F-2 Block 30のような有人機と、高度なCCAとのチーミング）を想定した場合、現在のパラメータ設定には<strong>「SWaP-C（スワップ・シー：Size, Weight, Power, and Cooling）」における「Power（電力）」と「Cooling（冷却）」の要求が、重量・容積の相関計算から漏れている</strong>という懸念があります。</p>
+
+        <p>現代の電子戦（EW）システムや高度なエッジAIを搭載する場合、機器自体の重量や容積以上に、それらが発する莫大な熱を処理するための冷却システムや発電機の規模が、機体設計を強烈に圧迫します。つまり、<strong>「熱力学的な制約という不可視的なものが、純粋な物理的容積の限界を覆い隠す」</strong>というパラダイムシフトが起きています。</p>
+
+        <p>なるほどね、重量や容積の物理的な足し算だけでなく、アビオニクスの排熱要求とその冷却レイアウトそのものが、機体規模を内側から膨張させる最大の「隠れたグロース・ファクター」になっているってことか、と解釈していただければ幸いです。</p>
+
+        <p>また、各飛行セグメントにおけるCondition（コンディション：条件）は、重量増大を引き起こす単なる「原因」としてではなく、機体が過酷な運用環境で生存するために機体形状や燃費効率を自己調整した『最適化プロセスの結果』として捉え直すことで、イテレーションの収束計算をより実態に近いものへ引き上げることが可能になります。</p>
+    </div>
+
+</div>
+
+</body>
+</html>
